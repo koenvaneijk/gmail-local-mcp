@@ -1,0 +1,30 @@
+[build-system]
+requires = ["setuptools>=69", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "gmail-local-mcp"
+version = "0.1.0"
+description = "Read-only Gmail API to local SQLite FTS5 index and MCP server"
+readme = "README.md"
+requires-python = ">=3.11"
+license = "MIT"
+authors = [{name = "Local search tools contributors"}]
+dependencies = [
+    "google-api-python-client>=2.120,<3",
+    "google-auth-oauthlib>=1.2,<2",
+    "google-auth-httplib2>=0.2,<1",
+    "mcp>=1.6,<3",
+    "filelock>=3.13,<4",
+]
+
+[project.optional-dependencies]
+tray = ["pystray>=0.19,<1", "Pillow>=10,<13"]
+
+[project.scripts]
+gmail-local = "gmail_local_mcp.cli:main"
+gmail-local-mcp = "gmail_local_mcp.server:main"
+gmail-local-tray = "gmail_local_mcp.tray:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
