@@ -28,7 +28,22 @@ Official docs: [Gmail Python quickstart](https://developers.google.com/workspace
 
 ## 3. Install & authenticate
 
-Extract into e.g. `C:\Tools\gmail-local-mcp`. In PowerShell:
+### Option A: install from GitHub with pip
+
+Create a virtual environment and install the package directly from GitHub. In PowerShell:
+
+```powershell
+py -3.13 -m venv $HOME\.venvs\gmail-local-mcp
+$HOME\.venvs\gmail-local-mcp\Scripts\python.exe -m pip install "gmail-local-mcp[tray] @ git+https://github.com/koenvaneijk/gmail-local-mcp.git"
+$HOME\.venvs\gmail-local-mcp\Scripts\gmail-local.exe auth --client "C:\Users\YOURNAME\Downloads\client_secret_....json"
+$HOME\.venvs\gmail-local-mcp\Scripts\gmail-local.exe doctor
+```
+
+Later, update with `pip install --upgrade "gmail-local-mcp[tray] @ git+https://github.com/koenvaneijk/gmail-local-mcp.git"`.
+
+### Option B: clone the repository
+
+Extract/clone into e.g. `C:\Tools\gmail-local-mcp`. In PowerShell:
 
 ```powershell
 cd C:\Tools\gmail-local-mcp
@@ -39,6 +54,8 @@ py -3.13 -m venv .venv
 ```
 
 The authorization command opens your regular browser so you can consent to **read-only Gmail** access. A local OAuth refresh token is saved to your Windows profile. Later syncs reuse it without logging in again (unless revoked or expired).
+
+> The remaining steps use `C:\Tools\gmail-local-mcp\.venv\Scripts\...` paths from option B. If you used option A, replace the venv path with your `$HOME\.venvs\gmail-local-mcp` location (e.g. `gmail-local.exe` is in `Scripts\`).
 
 ## 4. Build the index
 
@@ -134,12 +151,14 @@ Then restart Goose/tray (and PowerShell). The account index may change as browse
 - Fully deleted Gmail messages are removed on the next sync. Archive/label changes preserve their Gmail message IDs and corresponding local handles.
 - Running in a remote container instead of on your local Windows PC won't open Gmail on your own desktop when the MCP opener runs.
 
-## Publishing on GitHub
+## Updating the install
 
-This is a normal Python package; you can publish it publicly and install directly:
+If you installed from GitHub with pip (section 3, option A), pull the latest version with:
 
 ```powershell
-pip install "gmail-local-mcp[tray] @ git+https://github.com/YOURNAME/gmail-local-mcp.git"
+pip install --upgrade "gmail-local-mcp[tray] @ git+https://github.com/koenvaneijk/gmail-local-mcp.git"
 ```
 
-Credentials and personal mail belong in `%LOCALAPPDATA%`, not in Git. Review the `.gitignore` before publishing.
+If you cloned the repository instead, `git pull` and re-run `pip install -e ".[tray]"` inside the venv.
+
+Credentials and personal mail belong in `%LOCALAPPDATA%`, not in Git. Review the `.gitignore` before publishing to a repository.
