@@ -33,7 +33,7 @@ def main(argv=None):
     syncp.add_argument("--delay",type=float,default=0.0,help="Seconds between new-message API calls")
     fullp=cmd.add_parser("full",help="Full reconciliation, resumable; expensive for large mailboxes")
     fullp.add_argument("--delay",type=float,default=0.0)
-    fullp.add_argument("--allow-large-deletions",action="store_true",help="Accept >30% mailbox reduction after fully validated scan")
+    fullp.add_argument("--allow-large-deletions",action="store_true",help="Accept mailbox reduction after fully validated scan")
     watchp=cmd.add_parser("watch",help="Background continuous sync with retries")
     watchp.add_argument("--interval",type=int,default=900,help="Seconds between attempts (default 900)")
     status=cmd.add_parser("status",help="Show local index status")
