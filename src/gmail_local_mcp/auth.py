@@ -1,4 +1,4 @@
-"""OAuth is performed explicitly via CLI, never inside Goose/MCP or the tray."""
+"""OAuth is performed explicitly via CLI, never inside the MCP server or the tray."""
 import os
 from pathlib import Path
 from .config import token_path

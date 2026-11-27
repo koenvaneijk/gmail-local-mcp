@@ -1,6 +1,6 @@
 # Gmail Local MCP
 
-A local **read-only** Gmail → SQLite FTS5 index, searchable from Goose Desktop or a Windows tray app. It works directly against Gmail (no Outlook required).
+A local **read-only** Gmail → SQLite FTS5 index, searchable from Local Chat or a Windows tray app. It works directly against Gmail (no Outlook required).
 
 - **Stable handles:** `gmail:<account>:<Gmail API message ID>`; Gmail IDs survive archive/label changes.
 - **Web opening:** search `rfc822msgid:<Message-ID>` in Gmail; more reliable than using API thread IDs in Gmail UI URLs. Opens the *matching search result* (sometimes requires a click), **not** a guaranteed direct message page.
@@ -13,7 +13,7 @@ A local **read-only** Gmail → SQLite FTS5 index, searchable from Goose Desktop
 
 - Windows 10/11 and normal Python **3.11–3.13** recommended, with pip and Tkinter. Python 3.15 may work but is not tested with all dependencies.
 - An existing Gmail/Google account and a Google Cloud project. **No app password and no IMAP needed.**
-- Goose Desktop (if using the MCP).
+- Local Chat (if using the MCP).
 
 ## 2. Set up Google OAuth (one-time, 5–10 steps)
 
@@ -98,21 +98,20 @@ Right-click the Gmail tray icon to search, sync now, pause, and enable **Start w
 
 **Don't run `watch` and the tray together.** They use a cross-process sync lock; only one will run at a time. The tray stays running when the Gmail website is closed. Network/API errors are retried on the next cycle; tray errors are logged to `%LOCALAPPDATA%\GmailLocalMCP\tray.log`.
 
-## 6. Configure Goose Desktop
+## 6. Configure Local Chat
 
-Goose → **Settings → Extensions → Add custom extension** → **STDIO**.
+[Local Chat](https://github.com/koenvaneijk/local-chat) is a local chat client that spawns `stdio` MCP servers in the background.
 
-- **Name:** Gmail Local Search
-- **Command:** `C:\Tools\gmail-local-mcp\.venv\Scripts\python.exe`
-- **Arguments:** `-m gmail_local_mcp.server`
+1. Open Local Chat → ⚙ **Settings** → **MCP Servers** tab → **+ Add Server**.
+2. Fill in:
+   - **ID:** `gmail` (short slug; in the model's view tools appear as `gmail__search_mail`, `gmail__get_mail`, …)
+   - **Display Name:** `Gmail Local Search`
+   - **Command:** `C:\Tools\gmail-local-mcp\.venv\Scripts\python.exe`
+   - **Arguments:** `-m gmail_local_mcp.server`
+3. Click **Save & Apply** — the MCP connects immediately (no extension restart) and the tools are auto-discovered.
+4. Each connected server gets a pill in the top bar of the chat; click it to enable/disable the server for the current conversation.
 
-If Goose expects a single command field, enter:
-
-```text
-C:\Tools\gmail-local-mcp\.venv\Scripts\python.exe -m gmail_local_mcp.server
-```
-
-Restart the extension after installation. Try:
+Try:
 
 > Zoek e-mails over facturen van 2025 en geef de Gmail-links.
 
@@ -132,22 +131,22 @@ https://mail.google.com/mail/u/0/#search/rfc822msgid%3Aexample-id%40example.com
 
 Gmail's `rfc822msgid:` search operator is documented, but the *browser hash URL format is not an official Gmail API contract*. If Google changes the UI, it may need maintenance. Emails lacking the RFC Message-ID header use a less reliable thread-ID fallback.
 
-**Account selector:** `/u/0/` is the first Google account signed into your browser, **not necessarily** the same account authorized by this application. If you're signed into multiple accounts, set the correct account index **before launching Goose and the tray**:
+**Account selector:** `/u/0/` is the first Google account signed into your browser, **not necessarily** the same account authorized by this application. If you're signed into multiple accounts, set the correct account index **before launching Local Chat and the tray**:
 
 ```powershell
 setx GMAIL_WEB_ACCOUNT_INDEX 1
 ```
 
-Then restart Goose/tray (and PowerShell). The account index may change as browser accounts are added/removed. Don't use the undocumented `/u/email@gmail.com/` path: Google has changed its behavior.
+Then restart Local Chat/tray (and PowerShell). The account index may change as browser accounts are added/removed. Don't use the undocumented `/u/email@gmail.com/` path: Google has changed its behavior.
 
 ## Security, reliability, and limitations
 
 - Scope is `gmail.readonly`; no send/modify/delete operations are registered. Opening a Gmail URL launches your *default local web browser*.
-- Mail bodies and OAuth tokens are sensitive **plaintext on disk**; use Windows BitLocker and standard user account protections. Never publish your local data folder or `token.json`. Your email content remains accessible to any authorized local MCP client (Goose included), which may transmit retrieved content to your chosen model provider.
+- Mail bodies and OAuth tokens are sensitive **plaintext on disk**; use Windows BitLocker and standard user account protections. Never publish your local data folder or `token.json`. Your email content remains accessible to any authorized local MCP client (Local Chat included), which may transmit retrieved content to your chosen model provider.
 - Gmail's API can rate-limit long runs. An API history cursor typically remains available for at least one week but can expire sooner; a full re-listing then becomes necessary.
 - The initial index is not instantaneous and need not perfectly match Gmail until it completes and replays history changes.
 - Search matches message text but not attached PDFs/Word/Excel; use `local-docs-mcp` separately for local files.
-- One OAuth account is supported per installation/profile. The database schema isolates accounts, but for multiple Gmail accounts use separate `GMAIL_LOCAL_HOME` profiles and Goose MCP extensions.
+- One OAuth account is supported per installation/profile. The database schema isolates accounts, but for multiple Gmail accounts use separate `GMAIL_LOCAL_HOME` profiles and Local Chat MCP servers.
 - Fully deleted Gmail messages are removed on the next sync. Archive/label changes preserve their Gmail message IDs and corresponding local handles.
 - Running in a remote container instead of on your local Windows PC won't open Gmail on your own desktop when the MCP opener runs.
 

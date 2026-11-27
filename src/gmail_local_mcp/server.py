@@ -1,4 +1,4 @@
-"""Local read-only stdio MCP for Goose. Never asks for OAuth interactively."""
+"""Local read-only stdio MCP for Local Chat and other MCP clients. Never asks for OAuth interactively."""
 import json
 import webbrowser
 from datetime import datetime, timezone
